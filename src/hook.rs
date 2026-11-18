@@ -145,7 +145,7 @@ pub fn activate(
             Ok(Some(ShadowLang::run_programs(shadowenv, targets)?))
         }
         // note the "false" since we didn't have anything to run
-        None => Ok(Some(shadowenv)),
+        None => Ok(None),
     }
 }
 
