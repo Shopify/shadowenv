@@ -87,7 +87,7 @@ A `.shadowenv.d` will contain any number of `*.lisp` files. These are evaluated 
 the OS returns when reading the directory: generally alphabetically. We *strongly* recommend using
 a prefix like `090_something.lisp` to make it easy to maintain ordering.
 
-`.shadowenv.d` will also contain a `.trust-<fingerprint>` file if it has been marked as trusted. (see
+`.shadowenv.d` will also contain a `.trust-v3-<fingerprint>` (or legacy `.trust-<fingerprint>`) file if it has been marked as trusted. (see
 the trust section).
 
 ## Language
@@ -113,7 +113,7 @@ stuff downloaded from the internet to modify your `PATH`, for example.
 
 You can run `shadowenv trust` to mark a directory as trusted.
 
-Technically, running `shadowenv trust` will create a file at `.shadowenv.d/.trust-<fingerprint>`,
-indicating that it's okay for `shadowenv` to run this code. The `.shadowenv.d/.trust-*` file contains
-a cryptographic signature of the directory path. The key is generated the first time `shadowenv` is
-run, and the fingerprint is an identifier for the key.
+Technically, running `shadowenv trust` will create a file at `.shadowenv.d/.trust-v3-<fingerprint>`,
+indicating that it's okay for `shadowenv` to run this code. The `.shadowenv.d/.trust-v3-*` file contains
+a keyed BLAKE3 authentication tag of the directory path. The key is generated the first time
+`shadowenv` is run, and the fingerprint is derived from the key.
