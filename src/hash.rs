@@ -1,8 +1,4 @@
 use anyhow::Error;
-use blake2::{
-    digest::{Update, VariableOutput},
-    Blake2bVar,
-};
 use std::{
     cmp::{Ord, Ordering},
     collections::VecDeque,
@@ -73,7 +69,7 @@ impl Source {
             return None;
         }
 
-        let mut hasher = Blake2bVar::new(8).expect("bad hasher output size");
+        let mut hasher = blake3::Hasher::new();
         hasher.update(self.dir.as_bytes());
         hasher.update(FILE_SEPARATOR.as_bytes());
 
@@ -85,7 +81,7 @@ impl Source {
         }
 
         let mut buf = [0u8; 8];
-        hasher.finalize_variable(&mut buf).unwrap();
+        hasher.finalize_xof().fill(&mut buf);
 
         Some(u64::from_ne_bytes(buf))
     }
@@ -143,14 +139,14 @@ impl SourceList {
             .map(|source| source.hash().unwrap())
             .collect();
 
-        let mut hasher = Blake2bVar::new(8).expect("bad hasher output size");
+        let mut hasher = blake3::Hasher::new();
         for hash in hashes {
             hasher.update(&hash.to_ne_bytes());
             hasher.update(FILE_SEPARATOR.as_bytes());
         }
 
         let mut buf = [0u8; 8];
-        hasher.finalize_variable(&mut buf).unwrap();
+        hasher.finalize_xof().fill(&mut buf);
 
         Some(u64::from_ne_bytes(buf))
     }
